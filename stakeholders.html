@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TracHeal — Stakeholder Map</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ── Network map container ── */
+        .network-wrap {
+            position: relative;
+            width: 100%;
+            /* SVG and nodes are absolutely positioned inside */
+        }
+        .network-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .network-svg line {
+            stroke: #cbd5e1;
+            stroke-width: 1.5;
+        }
+        .network-svg line.primary {
+            stroke: #667eea;
+            stroke-width: 2.5;
+        }
+        .network-svg line.secondary {
+            stroke: #a5b4fc;
+            stroke-width: 1.5;
+            stroke-dasharray: 5 4;
+        }
+
+        /* ── Center node ── */
+        .center-node {
+            position: relative;
+            z-index: 2;
+            margin: 0 auto 48px;
+            width: fit-content;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            padding: 22px 48px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(102,126,234,0.35);
+        }
+        .center-node h2 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+        .center-node p  { font-size: 13px; opacity: 0.85; margin: 0; }
+
+        /* ── Stakeholder rings ── */
+        .ring { margin-bottom: 40px; position: relative; z-index: 2; }
+        .ring-title {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ring-title::before, .ring-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .node-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* ── Individual stakeholder node ── */
+        .s-node {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 18px;
+            width: 190px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .s-node:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(102,126,234,0.14);
+        }
+        .s-node .icon { font-size: 30px; margin-bottom: 10px; }
+        .s-node h4 { font-size: 14px; color: #1e293b; margin-bottom: 5px; font-weight: 700; }
+        .s-node p  { font-size: 12px; color: #64748b; line-height: 1.5; }
+        .s-node .role-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        /* DHA node — special styling */
+        .s-node.dha {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+        }
+
+        /* ── Role tag colors ── */
+        .tag-primary    { background:#dbeafe; color:#1d4ed8; }
+        .tag-user       { background:#dcfce7; color:#15803d; }
+        .tag-beneficiary{ background:#fef3c7; color:#b45309; }
+        .tag-regulator  { background:#ede9fe; color:#6d28d9; }
+        .tag-partner    { background:#fce7f3; color:#be185d; }
+        .tag-payer      { background:#f0fdf4; color:#166534; }
+
+        /* ── DHA logo ── */
+        .dha-logo {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        .dha-logo-fallback {
+            font-size: 12px;
+            font-weight: 800;
+            color: #6d28d9;
+            letter-spacing: 0.5px;
+            border: 2px solid #6d28d9;
+            border-radius: 6px;
+            padding: 4px 8px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        /* ── Value flow section ── */
+        .flow-row {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            margin: 12px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .flow-from, .flow-to {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            background: #f8fafc;
+        }
+        .flow-arrow-cell {
+            width: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            color: #667eea;
+            font-size: 18px;
+            border-left: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+        }
+        .flow-value {
+            flex: 2;
+            padding: 12px 16px;
+            font-size: 12.5px;
+            color: #475569;
+            background: white;
+        }
+
+        /* ── Influence matrix ── */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            grid-template-rows: 32px 1fr 1fr;
+            gap: 8px;
+        }
+        .matrix-axis {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .matrix-col-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 4px;
+        }
+        .matrix-cell {
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 100px;
+        }
+        .matrix-cell h5 {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .matrix-cell ul {
+            list-style: none;
+            padding: 0;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+        .mc-red    { background: #fef2f2; } .mc-red h5    { color: #dc2626; }
+        .mc-amber  { background: #fffbeb; } .mc-amber h5  { color: #b45309; }
+        .mc-blue   { background: #eff6ff; } .mc-blue h5   { color: #1d4ed8; }
+        .mc-green  { background: #f0fdf4; } .mc-green h5  { color: #15803d; }
+
+        @media (max-width: 700px) {
+            .node-row { gap: 12px; }
+            .s-node { width: 160px; padding: 16px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">TracHeal <span>Cache Hit Dubai</span></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="demo.html">Demo</a>
+            <a href="pilot.html">Pilot Plan</a>
+            <a href="business.html">Business Model</a>
+            <a href="stakeholders.html" class="active">Stakeholders</a>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1>Stakeholder Map</h1>
+            <p>All parties connected to TracHeal's deployment and how value flows between them</p>
+        </div>
+
+        <!-- Network diagram -->
+        <div class="card">
+            <h2>Network Map</h2>
+            <p class="card-subtitle">Lines show primary value flows — solid = direct relationship, dashed = indirect/data</p>
+
+            <!-- Center -->
+            <div class="center-node" id="center">
+                <h2>TracHeal</h2>
+                <p>AI Care Continuity Agent</p>
+            </div>
+
+            <!-- Ring 1 — Direct users -->
+            <div class="ring" id="ring1">
+                <div class="ring-title">Ring 1 — Direct Users</div>
+                <div class="node-row">
+                    <div class="s-node" id="n-coord">
+                        <div class="icon">&#x1f469;&#x200d;&#x2695;&#xfe0f;</div>
+                        <h4>Care Coordinators</h4>
+                        <p>Primary users. Dashboard of flagged gaps, barrier alerts, and escalation triggers.</p>
+                        <span class="role-tag tag-user">Primary User</span>
+                    </div>
+                    <div class="s-node" id="n-physician">
+                        <div class="icon">&#x1f9d1;&#x200d;&#x2695;&#xfe0f;</div>
+                        <h4>Discharging Physicians</h4>
+                        <p>Create the discharge plan. Notified when their plan has been actioned or has gaps.</p>
+                        <span class="role-tag tag-user">Data Source + User</span>
+                    </div>
+                    <div class="s-node" id="n-patient">
+                        <div class="icon">&#x1f468;&#x200d;&#x1f468;&#x200d;&#x1f466;</div>
+                        <h4>Patients &amp; Caregivers</h4>
+                        <p>Receive daily symptom check-ins and plain-language action items. Not just reminders.</p>
+                        <span class="role-tag tag-beneficiary">End Beneficiary</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ring 2 — Buyers -->
+            <div class="ring" id="ring2">
+                <div class="ring-title">Ring 2 — Buyers &amp; Regulators</div>
+                <div class="node-row">
+                    <div class="s-node dha" id="n-dha">
+                        <!-- DHA logo — tries SVG, falls back to text badge -->
+                        <img class="dha-logo"
+                             src="https://www.digitaldubai.ae/img/assets/DHALOGO60.svg"
+                             alt="Dubai Health Authority"
+                             onerror="this.style.display='none';document.getElementById('dha-fallback').style.display='inline-block'">
+                        <span class="dha-logo-fallback" id="dha-fallback" style="display:none">DHA</span>
+                        <h4>Dubai Health Authority</h4>
+                        <p>Regulator + pilot partner. Operates Wareed (unified HIS). Sets readmission KPIs.</p>
+                        <span class="role-tag tag-regulator">Regulator + Partner</span>
+                    </div>
+                    <div class="s-node" id="n-hospital">
+                        <div class="icon">&#x1f3e5;</div>
+                        <h4>Hospital Administrators</h4>
+                        <p>Sign the contract. Care about readmission penalties, quality scores, and ROI.</p>
+                        <span class="role-tag tag-primary">Buyer</span>
+                    </div>
+                    <div class="s-node" id="n-mohap">
+                        <div class="icon">&#x1f4dc;</div>
+                        <h4>MOHAP</h4>
+                        <p>Federal regulator. UAE Federal Law No. 2/2019 on health data. Approval for commercial AI.</p>
+                        <span class="role-tag tag-regulator">Federal Regulator</span>
+                    </div>
+                    <div class="s-node" id="n-insurance">
+                        <div class="icon">&#x1f4b3;</div>
+                        <h4>Insurers</h4>
+                        <p>Daman, Oman Insurance. Incentivised to reduce claims. Secondary data consumers.</p>
+                        <span class="role-tag tag-payer">Co-Funder + Payer</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ring 3 — Ecosystem -->
+            <div class="ring" id="ring3">
+                <div class="ring-title">Ring 3 — Ecosystem Partners</div>
+                <div class="node-row">
+                    <div class="s-node" id="n-specialist">
+                        <div class="icon">&#x1f468;&#x200d;&#x2695;&#xfe0f;</div>
+                        <h4>Receiving Providers</h4>
+                        <p>GPs and specialists who receive complete patient context at referral — not a blank letter.</p>
+                        <span class="role-tag tag-user">Context Recipient</span>
+                    </div>
+                    <div class="s-node" id="n-ehr">
+                        <div class="icon">&#x1f4bb;</div>
+                        <h4>EHR Vendors</h4>
+                        <p>Cerner, Epic, local systems. TracHeal bridges across them via FHIR — not within a single vendor.</p>
+                        <span class="role-tag tag-partner">Integration Partner</span>
+                    </div>
+                    <div class="s-node" id="n-cloud">
+                        <div class="icon">&#x2601;&#xfe0f;</div>
+                        <h4>Azure UAE Region</h4>
+                        <p>UAE data residency for MOHAP/DHA compliance. All patient data stays within national boundaries.</p>
+                        <span class="role-tag tag-partner">Infrastructure</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG connector overlay — drawn by JS after layout -->
+            <svg class="network-svg" id="networkSvg"></svg>
+        </div>
+
+        <!-- Value flow -->
+        <div class="card">
+            <h2>Value Flow</h2>
+            <p class="card-subtitle">What each party gives and receives</p>
+
+            <div class="flow-row">
+                <div class="flow-from">Hospital EHR</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>TracHeal:</strong> Discharge plans, clinical notes, medication lists, scheduled follow-ups via FHIR API</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">TracHeal</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>Care Coordinator:</strong> Risk score, root-cause barriers, proactive intervention actions, daily symptom check-in results</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">TracHeal</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>Patient:</strong> Daily symptom check-in, escalation detection, plain-language action list — not appointment reminders</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">TracHeal</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>Receiving Provider:</strong> Complete patient context package at referral time — no blank referral letters</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">Hospital</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>TracHeal:</strong> Annual SaaS subscription, anchored to documented readmission cost savings</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">TracHeal</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>Hospital Admin / DHA:</strong> Readmission reduction data, quality score improvements, KPI compliance reports</div>
+            </div>
+            <div class="flow-row">
+                <div class="flow-from">TracHeal</div>
+                <div class="flow-arrow-cell">&rarr;</div>
+                <div class="flow-value"><strong>Insurers:</strong> Aggregated, anonymised outcome analytics for actuarial modelling (Phase 3+)</div>
+            </div>
+        </div>
+
+        <!-- Influence / Interest matrix -->
+        <div class="card">
+            <h2>Influence vs. Interest Matrix</h2>
+            <p class="card-subtitle" style="margin-bottom:20px">Guides engagement strategy — not all stakeholders need the same level of attention</p>
+            <div class="matrix-grid">
+                <div></div>
+                <div class="matrix-col-label">High Interest</div>
+                <div class="matrix-col-label">Low Interest</div>
+
+                <div class="matrix-axis" style="writing-mode:vertical-lr;transform:rotate(180deg);font-size:10px">HIGH INFLUENCE</div>
+                <div class="matrix-cell mc-red">
+                    <h5>Manage Closely</h5>
+                    <ul>
+                        <li>DHA</li>
+                        <li>Hospital Administrators</li>
+                        <li>MOHAP</li>
+                    </ul>
+                </div>
+                <div class="matrix-cell mc-amber">
+                    <h5>Keep Satisfied</h5>
+                    <ul>
+                        <li>EHR Vendors</li>
+                        <li>Insurance Companies</li>
+                        <li>Azure / Cloud Partner</li>
+                    </ul>
+                </div>
+
+                <div class="matrix-axis" style="writing-mode:vertical-lr;transform:rotate(180deg);font-size:10px">LOW INFLUENCE</div>
+                <div class="matrix-cell mc-blue">
+                    <h5>Keep Informed</h5>
+                    <ul>
+                        <li>Care Coordinators</li>
+                        <li>Patients &amp; Caregivers</li>
+                        <li>Receiving Providers</li>
+                    </ul>
+                </div>
+                <div class="matrix-cell mc-green">
+                    <h5>Monitor</h5>
+                    <ul>
+                        <li>Discharging Physicians</li>
+                        <li>HSIL / Harvard Network</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="page-footer">
+        Cache Hit Dubai &middot; HSIL Hackathon 2026 &middot; Harvard Health Systems Innovation Lab
+    </footer>
+
+    <script>
+    // Draw SVG connector lines between center node and each stakeholder ring node
+    function getCenterPoint(el, container) {
+        const r = el.getBoundingClientRect();
+        const c = container.getBoundingClientRect();
+        return {
+            x: r.left - c.left + r.width / 2,
+            y: r.top  - c.top  + r.height / 2
+        };
+    }
+
+    function drawLines() {
+        const svg = document.getElementById('networkSvg');
+        const container = svg.parentElement;
+
+        // Set SVG size to match container
+        const cRect = container.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${cRect.width} ${cRect.height}`);
+        svg.style.width  = cRect.width  + 'px';
+        svg.style.height = cRect.height + 'px';
+
+        svg.innerHTML = '';
+
+        const center = document.getElementById('center');
+        const cp = getCenterPoint(center, container);
+
+        const primaryNodes = ['n-coord','n-physician','n-patient','n-dha','n-hospital'];
+        const secondaryNodes = ['n-mohap','n-insurance','n-specialist','n-ehr','n-cloud'];
+
+        function addLine(nodeId, cls) {
+            const el = document.getElementById(nodeId);
+            if (!el) return;
+            const np = getCenterPoint(el, container);
+            const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+            line.setAttribute('x1', cp.x);
+            line.setAttribute('y1', cp.y);
+            line.setAttribute('x2', np.x);
+            line.setAttribute('y2', np.y);
+            line.setAttribute('class', cls);
+            svg.appendChild(line);
+        }
+
+        primaryNodes.forEach(id  => addLine(id, 'primary'));
+        secondaryNodes.forEach(id => addLine(id, 'secondary'));
+    }
+
+    // Draw after layout settles
+    window.addEventListener('load', () => { drawLines(); });
+    window.addEventListener('resize', () => { drawLines(); });
+    </script>
+</body>
+</html>

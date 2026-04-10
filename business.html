@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TracHeal — Business Model</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .bmc-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: auto auto auto;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .bmc-cell {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+        }
+        .bmc-cell h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .bmc-cell ul {
+            list-style: none;
+            padding: 0;
+        }
+        .bmc-cell li {
+            font-size: 13px;
+            color: #334155;
+            padding: 4px 0;
+            border-bottom: 1px solid #f1f5f9;
+            line-height: 1.5;
+        }
+        .bmc-cell li:last-child {
+            border-bottom: none;
+        }
+        /* Canvas layout */
+        .bmc-partners { grid-column: 1; grid-row: 1 / 3; }
+        .bmc-activities { grid-column: 2; grid-row: 1; }
+        .bmc-resources { grid-column: 2; grid-row: 2; }
+        .bmc-value { grid-column: 3; grid-row: 1 / 3; }
+        .bmc-relationships { grid-column: 4; grid-row: 1; }
+        .bmc-channels { grid-column: 4; grid-row: 2; }
+        .bmc-segments { grid-column: 5; grid-row: 1 / 3; }
+        .bmc-costs { grid-column: 1 / 3; grid-row: 3; }
+        .bmc-revenue { grid-column: 4 / 6; grid-row: 3; }
+        .bmc-value {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            border-color: #667eea40;
+        }
+        .pricing-tiers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 24px;
+        }
+        .tier {
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            position: relative;
+        }
+        .tier.featured {
+            border-color: #667eea;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.15);
+        }
+        .tier.featured::after {
+            content: 'Most Likely Entry Point';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .tier h4 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .tier .tier-price {
+            font-size: 28px;
+            font-weight: 800;
+            color: #667eea;
+            margin: 12px 0;
+        }
+        .tier .tier-unit {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .tier ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 16px;
+        }
+        .tier li {
+            font-size: 13px;
+            color: #475569;
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        .tier li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            color: #22c55e;
+            font-weight: 700;
+        }
+        .unit-econ {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .unit-card {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+        .unit-val {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .unit-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .unit-cite {
+            font-size: 10px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        @media (max-width: 900px) {
+            .bmc-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+            }
+            .bmc-partners, .bmc-activities, .bmc-resources,
+            .bmc-value, .bmc-relationships, .bmc-channels,
+            .bmc-segments, .bmc-costs, .bmc-revenue {
+                grid-column: auto;
+                grid-row: auto;
+            }
+            .pricing-tiers, .unit-econ { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">TracHeal <span>Cache Hit Dubai</span></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="demo.html">Demo</a>
+            <a href="pilot.html">Pilot Plan</a>
+            <a href="business.html" class="active">Business Model</a>
+            <a href="stakeholders.html">Stakeholders</a>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1>Business Model</h1>
+            <p>B2B SaaS priced against the cost of preventable readmissions</p>
+        </div>
+
+        <!-- Business Model Canvas -->
+        <div class="card">
+            <h2>Business Model Canvas</h2>
+            <p class="card-subtitle">Lean Canvas adapted for healthcare AI &mdash; edit any cell to reflect updated assumptions</p>
+
+            <div class="bmc-grid">
+                <div class="bmc-cell bmc-partners">
+                    <h4>Key Partners</h4>
+                    <ul>
+                        <li>DHA (pilot partner + regulator)</li>
+                        <li>Hospital IT departments (EHR access)</li>
+                        <li>EHR vendors (Cerner, Epic &mdash; FHIR integration)</li>
+                        <li>Cloud provider (Azure UAE region &mdash; data residency)</li>
+                        <li>MOHAP (regulatory approval)</li>
+                        <li>Insurance companies (outcome-based co-funding)</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-activities">
+                    <h4>Key Activities</h4>
+                    <ul>
+                        <li>Clinical NLP model training + validation</li>
+                        <li>FHIR API integration per hospital</li>
+                        <li>Care coordinator onboarding + training</li>
+                        <li>Regulatory compliance (MOHAP, DHA)</li>
+                        <li>Outcome measurement + reporting</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-resources">
+                    <h4>Key Resources</h4>
+                    <ul>
+                        <li>RAG + Clinical NLP engine</li>
+                        <li>FHIR-compatible data pipeline</li>
+                        <li>Clinical advisory board (validation)</li>
+                        <li>UAE-region cloud infrastructure</li>
+                        <li>Bilingual content (Arabic + English)</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-value">
+                    <h4>Value Proposition</h4>
+                    <ul>
+                        <li><strong>For hospitals:</strong> Reduce preventable readmissions and associated penalties. Improve quality scores and DHA compliance KPIs.</li>
+                        <li><strong>For care coordinators:</strong> Unified patient timeline replaces manual record-hunting across systems. Automated gap alerts reduce cognitive load.</li>
+                        <li><strong>For patients:</strong> Plain-language reminders ensure follow-up happens. No more falling through the cracks.</li>
+                        <li><strong>For payers:</strong> Lower readmission costs. Better outcomes data for actuarial modelling.</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-relationships">
+                    <h4>Customer Relationships</h4>
+                    <ul>
+                        <li>Dedicated onboarding per hospital</li>
+                        <li>Monthly outcome reports to hospital admin</li>
+                        <li>Co-design sessions with care coordinators</li>
+                        <li>Patient feedback loops (NPS surveys)</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-channels">
+                    <h4>Channels</h4>
+                    <ul>
+                        <li>Direct B2B sales to hospital networks</li>
+                        <li>DHA innovation programme / health-tech sandbox</li>
+                        <li>HSIL network + Harvard alumni ecosystem</li>
+                        <li>Health-tech conferences (Arab Health, HIMSS)</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-segments">
+                    <h4>Customer Segments</h4>
+                    <ul>
+                        <li><strong>Primary:</strong> DHA hospitals (Dubai Hospital, Rashid Hospital, Latifa Hospital)</li>
+                        <li><strong>Secondary:</strong> Private hospital groups (Aster DM, Mediclinic, NMC Healthcare)</li>
+                        <li><strong>Tertiary:</strong> Insurance companies (Daman, Oman Insurance) &mdash; outcome data consumers</li>
+                        <li><strong>Future:</strong> Other GCC health authorities (DOH Abu Dhabi, MOH Saudi)</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-costs">
+                    <h4>Cost Structure</h4>
+                    <ul>
+                        <li>Cloud compute (Azure UAE) &mdash; RAG inference, NLP processing</li>
+                        <li>Engineering team (4-6 people post-pilot)</li>
+                        <li>FHIR integration per hospital (one-time setup cost)</li>
+                        <li>Regulatory compliance + certification</li>
+                        <li>Clinical validation studies</li>
+                        <li>Bilingual content localisation</li>
+                    </ul>
+                </div>
+
+                <div class="bmc-cell bmc-revenue">
+                    <h4>Revenue Streams</h4>
+                    <ul>
+                        <li><strong>SaaS subscription:</strong> Per-hospital annual license (tiered by bed count)</li>
+                        <li><strong>Integration fee:</strong> One-time FHIR setup per hospital</li>
+                        <li><strong>Outcome bonus:</strong> Shared savings model &mdash; % of documented readmission cost reduction</li>
+                        <li><strong>Data insights:</strong> Aggregated, anonymised outcome analytics for payers (Phase 3+)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing -->
+        <div class="card">
+            <h2>Indicative Pricing Model</h2>
+            <p class="card-subtitle">Anchored to hospital bed count &mdash; adjust tiers based on market feedback</p>
+
+            <div class="pricing-tiers">
+                <div class="tier">
+                    <h4>Starter</h4>
+                    <div class="tier-price">$[X]</div>
+                    <div class="tier-unit">per month / up to 200 beds</div>
+                    <ul>
+                        <li>Single-department deployment</li>
+                        <li>Text-based input (manual paste)</li>
+                        <li>Care coordinator dashboard</li>
+                        <li>Patient SMS alerts</li>
+                        <li>Monthly outcome reports</li>
+                    </ul>
+                </div>
+                <div class="tier featured">
+                    <h4>Professional</h4>
+                    <div class="tier-price">$[X]</div>
+                    <div class="tier-unit">per month / up to 500 beds</div>
+                    <ul>
+                        <li>Multi-department deployment</li>
+                        <li>FHIR API integration (Wareed / EHR)</li>
+                        <li>Multi-hospital dashboard</li>
+                        <li>Arabic + English alerts</li>
+                        <li>Quarterly outcome analytics</li>
+                        <li>Dedicated account manager</li>
+                    </ul>
+                </div>
+                <div class="tier">
+                    <h4>Enterprise</h4>
+                    <div class="tier-price">Custom</div>
+                    <div class="tier-unit">per network / unlimited beds</div>
+                    <ul>
+                        <li>Full network deployment</li>
+                        <li>Multi-EHR integration</li>
+                        <li>Cross-network referral tracking</li>
+                        <li>Insurance company data feeds</li>
+                        <li>Shared savings model option</li>
+                        <li>Dedicated engineering support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unit Economics -->
+        <div class="card">
+            <h2>Unit Economics — The ROI Argument</h2>
+            <p class="card-subtitle">The pitch to hospital CFOs: TracHeal pays for itself</p>
+
+            <div class="unit-econ">
+                <div class="unit-card">
+                    <div class="unit-val">$[X]</div>
+                    <div class="unit-label">Avg. cost per preventable readmission</div>
+                    <div class="unit-cite">[CITE: CMS / DHA data]</div>
+                </div>
+                <div class="unit-card">
+                    <div class="unit-val">[X]</div>
+                    <div class="unit-label">Preventable readmissions per 200-bed hospital / year</div>
+                    <div class="unit-cite">[CITE: literature estimate]</div>
+                </div>
+                <div class="unit-card">
+                    <div class="unit-val">[X]x</div>
+                    <div class="unit-label">Target ROI multiple for hospitals</div>
+                    <div class="unit-cite">Subscription cost vs. readmission savings</div>
+                </div>
+            </div>
+
+            <div class="alert-box alert-green" style="margin-top: 20px;">
+                <p><strong>The pitch:</strong> If TracHeal prevents just <strong>[X] readmissions per year</strong> at a 200-bed hospital, the cost savings exceed the annual subscription. Everything beyond that is pure ROI. This is a tool that pays for itself.</p>
+            </div>
+        </div>
+
+        <!-- Go-to-market -->
+        <div class="card">
+            <h2>Go-to-Market Timeline</h2>
+            <div class="phase">
+                <div class="phase-label">Q2 2026</div>
+                <h3>HSIL Bootcamp + DHA Pilot Agreement</h3>
+                <p>Validate concept through HSIL 8-week incubation. Secure DHA letter of intent for Phase 1 pilot. Refine product based on mentor feedback.</p>
+            </div>
+            <div class="phase">
+                <div class="phase-label">Q3 2026</div>
+                <h3>Phase 1 Pilot Launch</h3>
+                <p>Deploy at single DHA hospital. 200-patient cohort. Collect outcome data for 3 months. Iterate on care coordinator feedback weekly.</p>
+            </div>
+            <div class="phase">
+                <div class="phase-label">Q4 2026</div>
+                <h3>Pilot Results + Fundraise</h3>
+                <p>Publish pilot outcomes. Begin Series A / grant funding conversations. Expand to 3 DHA hospitals (Phase 2).</p>
+            </div>
+            <div class="phase">
+                <div class="phase-label">2027</div>
+                <h3>Commercial Launch</h3>
+                <p>Private hospital onboarding. Multi-emirate expansion. MOHAP regulatory certification. First revenue.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="page-footer">
+        Cache Hit Dubai &middot; HSIL Hackathon 2026 &middot; Harvard Health Systems Innovation Lab
+    </footer>
+</body>
+</html>

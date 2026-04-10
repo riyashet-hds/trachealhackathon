@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TracHeal — DHA Pilot Site Plan</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .kpi-card {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+        .kpi-val {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .kpi-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #334155;
+            padding-left: 24px;
+            position: relative;
+        }
+        .checklist li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            color: #22c55e;
+            font-weight: 700;
+        }
+        .risk-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .risk-label {
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 100px;
+        }
+        .risk-desc {
+            font-size: 14px;
+            color: #475569;
+        }
+        .risk-mit {
+            font-size: 13px;
+            color: #667eea;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">TracHeal <span>Cache Hit Dubai</span></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="demo.html">Demo</a>
+            <a href="pilot.html" class="active">Pilot Plan</a>
+            <a href="business.html">Business Model</a>
+            <a href="stakeholders.html">Stakeholders</a>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1>DHA Pilot Site Plan</h1>
+            <p>3-phase deployment roadmap for TracHeal within the Dubai Health Authority hospital network</p>
+        </div>
+
+        <!-- Target KPIs -->
+        <div class="card">
+            <h2>Target Pilot KPIs</h2>
+            <p class="card-subtitle">Measurable outcomes we commit to tracking from Day 1 of the pilot</p>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-val">&darr; [X]%</div>
+                    <div class="kpi-label">30-Day Readmission Rate</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-val">&uarr; [X]%</div>
+                    <div class="kpi-label">Follow-Up Completion Rate</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-val">&darr; [X] min</div>
+                    <div class="kpi-label">Clinician Time per Handoff</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-val">[X]%</div>
+                    <div class="kpi-label">Clinician Satisfaction Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="card">
+            <div class="phase">
+                <div class="phase-label">Phase 1 &mdash; Months 1-3</div>
+                <h3>Single Hospital Proof of Concept</h3>
+                <p>Deploy TracHeal at <strong>one DHA hospital</strong> (e.g., Rashid Hospital or Dubai Hospital) targeting the <strong>cardiology and diabetes discharge pathway</strong> &mdash; the two highest-volume chronic disease readmission categories in the UAE.</p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3>Scope</h3>
+                    <ul class="checklist">
+                        <li>200-patient cohort (cardiology + diabetes discharges)</li>
+                        <li>Text-based input: care coordinators paste discharge summaries</li>
+                        <li>AI generates unified care timeline + gap alerts</li>
+                        <li>Two-tier alerts: care coordinator dashboard + patient SMS</li>
+                        <li>Weekly data review with hospital clinical team</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Success Criteria</h3>
+                    <ul class="checklist">
+                        <li>Follow-up completion rate baseline established and improvement measured</li>
+                        <li>30-day readmission rate tracked vs. historical baseline</li>
+                        <li>Clinician usability score &ge; 7/10 (SUS survey)</li>
+                        <li>Zero patient safety incidents related to AI output</li>
+                        <li>Average alert response time &lt; 24 hours</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="card">
+            <div class="phase">
+                <div class="phase-label">Phase 2 &mdash; Months 4-6</div>
+                <h3>Multi-Hospital Expansion + Wareed Integration</h3>
+                <p>Scale to <strong>3 DHA hospitals</strong> and integrate with <strong>Wareed</strong> (DHA's unified health information system) for automated data ingestion &mdash; eliminating manual paste workflow.</p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3>Scope</h3>
+                    <ul class="checklist">
+                        <li>Expand to 3 DHA facilities across Dubai</li>
+                        <li>Add specialties: pulmonology, nephrology, orthopaedic surgery</li>
+                        <li>FHIR API integration with Wareed for automated discharge data pull</li>
+                        <li>Patient-facing mobile notifications (Arabic + English)</li>
+                        <li>Care coordinator dashboard with multi-hospital view</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Success Criteria</h3>
+                    <ul class="checklist">
+                        <li>Wareed FHIR integration operational with &lt; 5 min data latency</li>
+                        <li>Measurable readmission reduction vs. Phase 1 baseline</li>
+                        <li>Patient engagement rate &ge; 40% (responded to at least 1 alert)</li>
+                        <li>Cross-hospital referral visibility demonstrated</li>
+                        <li>MOHAP preliminary regulatory review initiated</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="card">
+            <div class="phase">
+                <div class="phase-label">Phase 3 &mdash; Months 7-12</div>
+                <h3>Cross-Network Expansion + Commercial Launch</h3>
+                <p>Expand beyond DHA to <strong>private hospital groups</strong> (e.g., Aster DM Healthcare, Mediclinic Middle East) and begin <strong>multi-emirate rollout</strong>. Regulatory alignment with MOHAP for commercial deployment.</p>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3>Scope</h3>
+                    <ul class="checklist">
+                        <li>Onboard 2-3 private hospital groups as paying customers</li>
+                        <li>Multi-EHR integration (Epic, Cerner, local systems)</li>
+                        <li>Abu Dhabi (DOH) and Sharjah expansion</li>
+                        <li>Insurance company data partnerships for outcome tracking</li>
+                        <li>Full MOHAP regulatory compliance certification</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Success Criteria</h3>
+                    <ul class="checklist">
+                        <li>First commercial contracts signed (B2B SaaS)</li>
+                        <li>Demonstrated ROI: cost savings > subscription cost for each hospital</li>
+                        <li>Cross-network referral tracking operational</li>
+                        <li>Published pilot outcomes (peer-reviewed or conference paper)</li>
+                        <li>Series A / grant funding pipeline established</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risks -->
+        <div class="card">
+            <h2>Key Risks and Mitigations</h2>
+            <p class="card-subtitle">Anticipated obstacles and our plan to address them</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Risk</th>
+                        <th>Impact</th>
+                        <th>Mitigation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>EHR integration delays</strong></td>
+                        <td><span class="tag tag-red">High</span></td>
+                        <td>Phase 1 uses manual text input (no integration dependency). Wareed integration begins in Phase 2 with DHA technical liaison.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Clinician adoption resistance</strong></td>
+                        <td><span class="tag tag-amber">Medium</span></td>
+                        <td>Co-design with care coordinators from Week 1. TracHeal fits into existing workflow &mdash; not a new tool, but intelligence layered onto current discharge process.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data privacy regulatory block</strong></td>
+                        <td><span class="tag tag-red">High</span></td>
+                        <td>All data stays within DHA network boundary. Privacy-by-design architecture reviewed by DHA information governance team before pilot launch.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI hallucination / incorrect alerts</strong></td>
+                        <td><span class="tag tag-red">High</span></td>
+                        <td>Clinician-in-the-loop: every AI output reviewed by care coordinator before action. RAG architecture grounds outputs in source documents. Alert links to original record.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Low patient engagement with alerts</strong></td>
+                        <td><span class="tag tag-amber">Medium</span></td>
+                        <td>Multilingual alerts (Arabic + English). SMS as default channel (highest reach in UAE). Caregiver opt-in for elderly patients.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Regulatory context -->
+        <div class="card">
+            <h2>UAE Regulatory Context</h2>
+            <div class="grid-2">
+                <div class="alert-box alert-blue">
+                    <h3>DHA (Dubai Health Authority)</h3>
+                    <p>Regulator for all healthcare facilities in Dubai. Sets quality KPIs including readmission targets. Operates Wareed (unified HIS). TracHeal aligns with DHA's digital health transformation strategy.</p>
+                </div>
+                <div class="alert-box alert-purple">
+                    <h3>MOHAP (Ministry of Health)</h3>
+                    <p>Federal regulator. UAE Federal Law No. 2 of 2019 governs health data protection. MOHAP approval required for commercial health AI deployment. Phase 3 includes formal regulatory submission.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="page-footer">
+        Cache Hit Dubai &middot; HSIL Hackathon 2026 &middot; Harvard Health Systems Innovation Lab
+    </footer>
+</body>
+</html>

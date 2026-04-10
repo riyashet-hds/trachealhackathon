@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TracHeal — Live Demo</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .demo-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ── Input section ── */
+        .input-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.2s;
+            min-height: 180px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea.pdf-active {
+            opacity: 0.4;
+            min-height: 80px;
+        }
+
+        /* ── PDF Upload Bar ── */
+        .pdf-upload-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: #f1f5f9;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .pdf-upload-bar:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        .pdf-upload-bar label {
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pdf-filename {
+            font-size: 13px;
+            color: #334155;
+            font-weight: 500;
+        }
+        .pdf-clear {
+            font-size: 12px;
+            color: #ef4444;
+            cursor: pointer;
+            margin-left: auto;
+            display: none;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Knowledge base sidebar ── */
+        .knowledge-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .knowledge-card p {
+            color: #b45309;
+            font-size: 13px;
+            margin: 6px 0;
+            padding-left: 12px;
+            border-left: 2px solid #f59e0b;
+        }
+
+        /* ── Mode Indicator ── */
+        .mode-indicator {
+            margin-top: 14px;
+            font-size: 13px;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .mode-live { background: #f0fdf4; color: #166534; }
+        .mode-live .mode-dot { background: #22c55e; }
+        .mode-mock { background: #fffbeb; color: #92400e; }
+        .mode-mock .mode-dot { background: #f59e0b; }
+        .mode-checking { background: #f1f5f9; color: #64748b; }
+        .mode-checking .mode-dot { background: #94a3b8; }
+
+        /* ── Pipeline Trace ── */
+        .pipeline-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 16px 0;
+            margin-bottom: 24px;
+        }
+        .pipeline-node {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #94a3b8;
+            transition: all 0.4s;
+        }
+        .pipeline-node.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+        .pipeline-node.done {
+            background: #f0fdf4;
+            color: #166534;
+        }
+        .pipeline-arrow {
+            width: 30px;
+            height: 2px;
+            background: #e2e8f0;
+            position: relative;
+        }
+        .pipeline-arrow.done { background: #22c55e; }
+
+        /* ── Results area ── */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .summary-box {
+            background: #f0fdf4;
+            border-left: 4px solid #22c55e;
+            padding: 20px;
+            border-radius: 16px;
+        }
+        .summary-box h3 { color: #166534; margin-bottom: 10px; }
+        .summary-box p { color: #14532d; line-height: 1.6; font-size: 14px; }
+
+        .questions-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 16px;
+        }
+        .questions-box h3 { color: #1e40af; margin-bottom: 10px; }
+        .questions-box ul { margin-left: 18px; color: #1e3a8a; }
+        .questions-box li { margin: 8px 0; line-height: 1.5; font-size: 14px; }
+
+        .loading-text {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        /* ── Risk Banner ── */
+        .risk-banner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        .risk-banner.high { background: linear-gradient(135deg, #fef2f2, #fee2e2); border: 2px solid #fca5a5; }
+        .risk-banner.medium { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; }
+        .risk-banner.low { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; }
+        .risk-score-dial {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+        }
+        .risk-banner.high .risk-score-dial { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .risk-banner.medium .risk-score-dial { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .risk-banner.low .risk-score-dial { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .risk-details h3 { font-size: 18px; margin-bottom: 6px; }
+        .risk-details .risk-factors-list { font-size: 13px; color: #64748b; line-height: 1.6; }
+        .risk-factors-list span { display: inline-block; background: #f1f5f9; padding: 2px 10px; border-radius: 10px; margin: 2px 4px 2px 0; font-size: 12px; }
+
+        /* ── Insight Tags (Xu Liu's risk_drivers) ── */
+        .insight-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .insight-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            background: linear-gradient(135deg, #fff7ed, #ffedd5);
+            border: 1px solid #fdba74;
+            color: #9a3412;
+        }
+        .insight-tag .tag-icon { font-size: 15px; }
+
+        /* ── Barriers Grid ── */
+        .barriers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .barrier-card {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .barrier-card.medication { background: #fef2f2; border-color: #ef4444; }
+        .barrier-card.transport { background: #eff6ff; border-color: #3b82f6; }
+        .barrier-card.literacy { background: #fefce8; border-color: #eab308; }
+        .barrier-card.social { background: #fdf4ff; border-color: #a855f7; }
+        .barrier-card.clinical { background: #f0fdf4; border-color: #22c55e; }
+        .barrier-card.cost { background: #fff7ed; border-color: #f97316; }
+        .barrier-card.psychological { background: #fdf2f8; border-color: #ec4899; }
+        .barrier-card.complexity { background: #f5f3ff; border-color: #8b5cf6; }
+        .barrier-type {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        /* ── Interventions ── */
+        .interventions-list { margin-bottom: 24px; }
+        .intervention-card {
+            display: flex;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+        .intervention-card.urgent { border-left: 4px solid #ef4444; }
+        .intervention-card.standard { border-left: 4px solid #3b82f6; }
+        .intervention-priority {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 6px;
+            align-self: flex-start;
+            flex-shrink: 0;
+        }
+        .intervention-card.urgent .intervention-priority { background: #fef2f2; color: #dc2626; }
+        .intervention-card.standard .intervention-priority { background: #eff6ff; color: #2563eb; }
+        .intervention-action { font-size: 14px; font-weight: 600; color: #1e293b; }
+        .intervention-rationale { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+        /* ── Symptom Checks ── */
+        .symptom-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .symptom-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px 16px 16px 4px;
+            background: #f1f5f9;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #334155;
+        }
+        .symptom-bubble:nth-child(even) {
+            align-self: flex-end;
+            border-radius: 16px 16px 4px 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        /* ── Escalation Triggers ── */
+        .escalation-list { margin-bottom: 24px; }
+        .escalation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #991b1b;
+        }
+        .escalation-icon { font-size: 16px; flex-shrink: 0; }
+
+        /* ── RAG Source Attribution ── */
+        .rag-panel {
+            margin-bottom: 24px;
+        }
+        .rag-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .rag-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .rag-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: top;
+        }
+        .relevance-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .relevance-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        .audit-chips {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .audit-chip {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        /* ── Care Timeline (mockup) ── */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #e2e8f0;
+        }
+        .timeline-event {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+        .timeline-event.gap {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .timeline-event.gap::before {
+            background: #ef4444;
+            box-shadow: 0 0 0 2px #ef4444;
+        }
+        .timeline-event.completed::before {
+            background: #22c55e;
+            box-shadow: 0 0 0 2px #22c55e;
+        }
+        .event-date {
+            font-size: 11px;
+            font-weight: 700;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .timeline-event.gap .event-date { color: #ef4444; }
+        .event-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 4px 0;
+        }
+        .event-detail {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .event-source {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        /* ── Alert panel ── */
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .alert-item.critical {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+        .alert-item.warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+        .alert-item.info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        .alert-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .alert-content h4 {
+            font-size: 14px;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        .alert-content p {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .alert-time {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* ── Patient summary card ── */
+        .patient-summary {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border: 2px solid #86efac;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .patient-summary h3 {
+            color: #166534;
+            margin-bottom: 14px;
+        }
+        .patient-summary .plain-text {
+            font-size: 15px;
+            color: #14532d;
+            line-height: 1.7;
+        }
+        .patient-summary .action-item {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-check {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #22c55e;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .action-text {
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #667eea;
+            margin-bottom: 16px;
+        }
+
+        .demo-note {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .input-section,
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .pipeline-strip { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">TracHeal <span>Cache Hit Dubai</span></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="demo.html" class="active">Demo</a>
+            <a href="pilot.html">Pilot Plan</a>
+            <a href="business.html">Business Model</a>
+            <a href="stakeholders.html">Stakeholders</a>
+        </div>
+    </nav>
+
+    <div class="demo-container">
+        <div class="page-header">
+            <h1>TracHeal Live Demo</h1>
+            <p>Paste discharge notes or upload a PDF to generate an AI-powered care risk assessment, timeline, and gap alerts</p>
+        </div>
+
+        <div class="demo-note">
+            Prototype: text &amp; PDF input. Production version integrates via FHIR API &mdash; zero manual entry.
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="card">
+                <h2>Discharge Notes Input</h2>
+                <p class="card-subtitle">Paste the discharge summary or upload a PDF. TracHeal will assess risk, identify barriers, and create an action plan.</p>
+
+                <!-- PDF Upload Bar -->
+                <div class="pdf-upload-bar">
+                    <label for="pdfInput">&#x1f4c4; Upload PDF</label>
+                    <input type="file" id="pdfInput" accept=".pdf" style="display:none">
+                    <span class="pdf-filename" id="pdfFilename">No file selected</span>
+                    <span class="pdf-clear" id="pdfClear">&#x2715; Clear</span>
+                </div>
+
+                <textarea id="doctorNote" placeholder="Example:
+Patient is a 67-year-old male with a 10-year history of type 2 diabetes. Developed a small blister on right thumb 3 days ago, self-drained. Today shows localized redness, swelling, and increased skin temperature. No fever. Fasting blood glucose 8.9 mmol/L. Current medications: Metformin 1000mg BD, Glimepiride 2mg OD.
+
+Discharge plan:
+- Follow-up with endocrinologist within 2 weeks
+- Wound care clinic in 3 days
+- Cardiology referral for baseline ECG (new diagnosis of irregular rhythm)
+- Blood glucose monitoring: fasting + 2hr post-meal daily
+- Continue current medications, add Amoxicillin/Clavulanate 625mg TDS x 7 days"></textarea>
+                <button class="generate-btn" id="generateBtn">Analyse Discharge Notes</button>
+                <div class="loading-text" id="loading">
+                    <div class="pipeline-strip" id="pipelineStrip">
+                        <div class="pipeline-node" id="pipe-parse">&#x1f4c4; Parse Input</div>
+                        <div class="pipeline-arrow" id="arrow-1"></div>
+                        <div class="pipeline-node" id="pipe-rag">&#x1f50d; RAG Retrieval</div>
+                        <div class="pipeline-arrow" id="arrow-2"></div>
+                        <div class="pipeline-node" id="pipe-ai">&#x1f9e0; AI Analysis</div>
+                        <div class="pipeline-arrow" id="arrow-3"></div>
+                        <div class="pipeline-node" id="pipe-format">&#x1f4cb; Format Report</div>
+                    </div>
+                    Analysing discharge notes...
+                </div>
+            </div>
+            <div class="card">
+                <h3>RAG Knowledge Base</h3>
+                <div class="knowledge-card">
+                    <p>Ahmed Al-Rashidi &mdash; Hospital Discharge Summary</p>
+                    <p>Ahmed Al-Rashidi &mdash; GP Follow-Up Notes</p>
+                    <p>Ahmed Al-Rashidi &mdash; Pharmacy Record</p>
+                    <p>Diabetes Foot Care Guidelines (IDF 2024)</p>
+                    <p>DHA Readmission Prevention KPIs</p>
+                </div>
+                <div class="mode-indicator mode-checking" id="modeIndicator">
+                    <span class="mode-dot"></span>
+                    <span id="modeText">Checking backend...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- DYNAMIC AI OUTPUT (appears after analysis) -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div id="aiResultArea" style="display: none;">
+
+            <!-- Risk Banner -->
+            <div class="card" id="riskBannerCard">
+                <div class="section-label">Risk Assessment</div>
+                <div class="risk-banner" id="riskBanner">
+                    <div class="risk-score-dial" id="riskScoreDial"></div>
+                    <div class="risk-details">
+                        <h3 id="riskLevelText"></h3>
+                        <div class="risk-factors-list" id="riskFactorsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insight Tags (Xu Liu's risk_drivers) -->
+            <div class="card" id="insightTagsCard" style="display:none;">
+                <div class="section-label">Patient-Facing Barrier Insights</div>
+                <div class="insight-tags" id="insightTags"></div>
+            </div>
+
+            <!-- Summary + Questions -->
+            <div class="results-grid">
+                <div class="card">
+                    <div class="summary-box">
+                        <h3>AI Patient Summary</h3>
+                        <p id="summaryText"></p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="questions-box">
+                        <h3>Follow-Up Questions for Next Visit</h3>
+                        <ul id="questionsList"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barriers Grid -->
+            <div class="card" id="barriersCard" style="display:none;">
+                <div class="section-label">Identified Barriers to Care Continuity</div>
+                <div class="barriers-grid" id="barriersGrid"></div>
+            </div>
+
+            <!-- Interventions -->
+            <div class="card" id="interventionsCard" style="display:none;">
+                <div class="section-label">Recommended Interventions</div>
+                <div class="interventions-list" id="interventionsList"></div>
+            </div>
+
+            <!-- Symptom Monitoring -->
+            <div class="card" id="symptomCard" style="display:none;">
+                <div class="section-label">Symptom Self-Check (Patient SMS)</div>
+                <div class="symptom-chat" id="symptomChat"></div>
+            </div>
+
+            <!-- Escalation Triggers -->
+            <div class="card" id="escalationCard" style="display:none;">
+                <div class="section-label">Escalation Triggers</div>
+                <div class="escalation-list" id="escalationList"></div>
+            </div>
+
+            <!-- RAG Source Attribution -->
+            <div class="card" id="ragCard" style="display:none;">
+                <div class="section-label">RAG Source Attribution</div>
+                <div class="rag-panel">
+                    <table class="rag-table">
+                        <thead>
+                            <tr>
+                                <th>Source Document</th>
+                                <th>Relevance</th>
+                                <th>Retrieved Excerpt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ragTableBody"></tbody>
+                    </table>
+                    <div class="audit-chips" id="auditChips"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- COORDINATOR VIEW (hardcoded showcase data) -->
+        <!-- ═══════════════════════════════════════════ -->
+
+        <!-- Care Timeline -->
+        <div id="timelineArea" style="display: none;">
+            <div class="card">
+                <div class="section-label">Care Coordinator View</div>
+                <h2>Unified Care Timeline</h2>
+                <p class="card-subtitle">All discharge follow-up actions in chronological order. Red = gap detected.</p>
+
+                <div class="timeline" id="careTimeline">
+                    <div class="timeline-event completed">
+                        <div class="event-date">Day 0 — Mar 25, 2026</div>
+                        <div class="event-title">Hospital Discharge</div>
+                        <div class="event-detail">Discharged from Dubai Hospital, Internal Medicine ward. Discharge plan: 4 follow-up actions prescribed.</div>
+                        <div class="event-source">Source: Dubai Hospital EHR &mdash; Discharge Summary</div>
+                    </div>
+                    <div class="timeline-event completed">
+                        <div class="event-date">Day 3 — Mar 28, 2026</div>
+                        <div class="event-title">Wound Care Clinic Visit</div>
+                        <div class="event-detail">Attended wound care clinic. Wound improving, redness reducing. Continue Amoxicillin/Clavulanate. Next wound check in 4 days.</div>
+                        <div class="event-source">Source: Wound Care Clinic Notes</div>
+                    </div>
+                    <div class="timeline-event gap">
+                        <div class="event-date">Day 14 — Apr 8, 2026 — OVERDUE</div>
+                        <div class="event-title">Endocrinologist Follow-Up — NOT SCHEDULED</div>
+                        <div class="event-detail">Discharge plan specified: "Follow-up with endocrinologist within 2 weeks." No appointment found in any connected system. Referral not processed.</div>
+                        <div class="event-source">Source: Discharge Plan vs. Appointment System &mdash; NO MATCH</div>
+                    </div>
+                    <div class="timeline-event gap">
+                        <div class="event-date">Day 14+ — PENDING</div>
+                        <div class="event-title">Cardiology Referral — NOT ACTIONED</div>
+                        <div class="event-detail">Discharge plan specified: "Cardiology referral for baseline ECG (new irregular rhythm)." Referral letter generated but not sent to any cardiology clinic.</div>
+                        <div class="event-source">Source: Referral Queue &mdash; STATUS: PENDING</div>
+                    </div>
+                    <div class="timeline-event completed">
+                        <div class="event-date">Ongoing</div>
+                        <div class="event-title">Medication Adherence — ON TRACK</div>
+                        <div class="event-detail">Patient-reported: taking Metformin BD, Glimepiride OD, Amoxicillin/Clavulanate TDS as prescribed. Antibiotic course ends Day 7.</div>
+                        <div class="event-source">Source: Patient Self-Report (SMS Check-in)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Panel -->
+        <div id="alertArea" style="display: none;">
+            <div class="results-grid">
+                <div class="card">
+                    <div class="section-label">Care Coordinator Dashboard</div>
+                    <h2>Active Alerts</h2>
+                    <p class="card-subtitle">Flagged gaps requiring coordinator action</p>
+
+                    <div class="alert-item critical">
+                        <div class="alert-icon">&#x1f534;</div>
+                        <div class="alert-content">
+                            <h4>Endocrinologist Follow-Up Overdue</h4>
+                            <p>Patient Ahmed M. (ID: DH-2026-4471) &mdash; Discharge plan: endocrinology within 14 days. Day 14 reached, no appointment booked. Diabetes management at risk without specialist review.</p>
+                            <div class="alert-time">Triggered: Apr 8, 2026 &middot; Priority: URGENT</div>
+                        </div>
+                    </div>
+
+                    <div class="alert-item critical">
+                        <div class="alert-icon">&#x1f534;</div>
+                        <div class="alert-content">
+                            <h4>Cardiology Referral Not Processed</h4>
+                            <p>Patient Ahmed M. (ID: DH-2026-4471) &mdash; Referral for baseline ECG generated at discharge but never sent. New irregular rhythm detected during admission requires cardiology assessment.</p>
+                            <div class="alert-time">Triggered: Apr 8, 2026 &middot; Priority: URGENT</div>
+                        </div>
+                    </div>
+
+                    <div class="alert-item info">
+                        <div class="alert-icon">&#x1f535;</div>
+                        <div class="alert-content">
+                            <h4>Antibiotic Course Ending</h4>
+                            <p>Patient Ahmed M. &mdash; Amoxicillin/Clavulanate 7-day course ends Apr 1. Wound care review should assess whether extension is needed.</p>
+                            <div class="alert-time">Triggered: Mar 31, 2026 &middot; Priority: INFO</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient-facing summary -->
+                <div class="card">
+                    <div class="section-label">Patient View (SMS / Portal)</div>
+                    <div class="patient-summary">
+                        <h3>Your Care Summary &mdash; Plain Language</h3>
+                        <div class="plain-text">
+                            <p><strong>Hello Ahmed,</strong></p>
+                            <p>You were discharged from Dubai Hospital on March 25. Here is what your care team asked you to do, and where things stand:</p>
+                        </div>
+
+                        <div class="action-item">
+                            <div class="action-check" style="background: #22c55e; border-color: #22c55e;">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 10l3 3 7-7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <div class="action-text"><strong>Wound care clinic:</strong> Done (Mar 28). Wound improving.</div>
+                        </div>
+
+                        <div class="action-item" style="border: 2px solid #ef4444;">
+                            <div class="action-check" style="border-color: #ef4444;"></div>
+                            <div class="action-text"><strong>See your diabetes doctor:</strong> This was due by Apr 8 but has not been booked yet. Please call the clinic at <strong>[clinic phone]</strong> to schedule.</div>
+                        </div>
+
+                        <div class="action-item" style="border: 2px solid #ef4444;">
+                            <div class="action-check" style="border-color: #ef4444;"></div>
+                            <div class="action-text"><strong>Heart check-up (ECG):</strong> Your doctor recommended this but the referral has not been sent yet. We are following up with the hospital.</div>
+                        </div>
+
+                        <div class="action-item">
+                            <div class="action-check" style="background: #22c55e; border-color: #22c55e;">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 10l3 3 7-7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <div class="action-text"><strong>Medications:</strong> Keep taking as prescribed. Your antibiotic finishes on Apr 1.</div>
+                        </div>
+
+                        <p style="margin-top: 16px; font-size: 13px; color: #64748b;">
+                            If you have any questions, contact your care coordinator at Dubai Hospital: <strong>[coordinator phone]</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="page-footer">
+        Cache Hit Dubai &middot; HSIL Hackathon 2026 &middot; Harvard Health Systems Innovation Lab
+    </footer>
+
+    <script>
+        const API_URL = '/api/generate';
+        const HEALTH_URL = '/api/health';
+        const generateBtn = document.getElementById('generateBtn');
+        const noteInput = document.getElementById('doctorNote');
+        const loading = document.getElementById('loading');
+        const aiResultArea = document.getElementById('aiResultArea');
+        const timelineArea = document.getElementById('timelineArea');
+        const alertArea = document.getElementById('alertArea');
+        const summaryText = document.getElementById('summaryText');
+        const questionsList = document.getElementById('questionsList');
+        const modeIndicator = document.getElementById('modeIndicator');
+        const modeText = document.getElementById('modeText');
+
+        // PDF upload handling
+        const pdfInput = document.getElementById('pdfInput');
+        const pdfFilename = document.getElementById('pdfFilename');
+        const pdfClear = document.getElementById('pdfClear');
+        let selectedPdf = null;
+
+        pdfInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedPdf = e.target.files[0];
+                pdfFilename.textContent = selectedPdf.name;
+                pdfClear.style.display = 'inline';
+                noteInput.classList.add('pdf-active');
+                noteInput.placeholder = 'PDF selected — text input disabled';
+            }
+        });
+        pdfClear.addEventListener('click', () => {
+            selectedPdf = null;
+            pdfInput.value = '';
+            pdfFilename.textContent = 'No file selected';
+            pdfClear.style.display = 'none';
+            noteInput.classList.remove('pdf-active');
+            noteInput.placeholder = 'Paste discharge notes here...';
+        });
+
+        let backendAvailable = false;
+
+        async function checkBackend() {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const response = await fetch(HEALTH_URL, { signal: controller.signal });
+                clearTimeout(timeoutId);
+                if (response.ok) {
+                    backendAvailable = true;
+                    modeIndicator.className = 'mode-indicator mode-live';
+                    modeText.textContent = 'Live AI Backend Connected';
+                } else {
+                    throw new Error('not ok');
+                }
+            } catch (error) {
+                backendAvailable = false;
+                modeIndicator.className = 'mode-indicator mode-mock';
+                modeText.textContent = 'Demo Mode — mock fallback active';
+            }
+        }
+
+        // Pipeline animation
+        function animatePipeline(step) {
+            const nodes = ['pipe-parse', 'pipe-rag', 'pipe-ai', 'pipe-format'];
+            const arrows = ['arrow-1', 'arrow-2', 'arrow-3'];
+            nodes.forEach((id, i) => {
+                const el = document.getElementById(id);
+                if (i < step) { el.className = 'pipeline-node done'; }
+                else if (i === step) { el.className = 'pipeline-node active'; }
+                else { el.className = 'pipeline-node'; }
+            });
+            arrows.forEach((id, i) => {
+                document.getElementById(id).className = i < step ? 'pipeline-arrow done' : 'pipeline-arrow';
+            });
+        }
+
+        function renderRichResult(data) {
+            // Summary
+            summaryText.textContent = data.summary || '';
+
+            // Questions (from simple schema) or symptom_checks
+            const questions = data.questions || data.symptom_checks || [];
+            questionsList.innerHTML = questions.map(q => `<li>${q}</li>`).join('');
+
+            // Risk Banner
+            const riskBanner = document.getElementById('riskBanner');
+            const riskLevel = (data.risk_level || 'medium').toLowerCase();
+            riskBanner.className = 'risk-banner ' + riskLevel;
+            document.getElementById('riskScoreDial').textContent = data.risk_score || '?';
+            document.getElementById('riskLevelText').textContent =
+                (riskLevel === 'high' ? 'High Risk — Immediate Attention Needed' :
+                 riskLevel === 'medium' ? 'Medium Risk — Monitor Closely' :
+                 'Low Risk — Standard Follow-Up');
+
+            const rfList = document.getElementById('riskFactorsList');
+            rfList.innerHTML = (data.risk_factors || []).map(f => `<span>${f}</span>`).join('');
+
+            // Insight Tags (Xu Liu's risk_drivers)
+            const insightTagsCard = document.getElementById('insightTagsCard');
+            const insightTags = document.getElementById('insightTags');
+            if (data.risk_drivers && data.risk_drivers.length > 0) {
+                insightTagsCard.style.display = 'block';
+                insightTags.innerHTML = data.risk_drivers.map(d =>
+                    `<div class="insight-tag"><span class="tag-icon">&#x1f4a1;</span>${d}</div>`
+                ).join('');
+            }
+
+            // Barriers
+            const barriersCard = document.getElementById('barriersCard');
+            const barriersGrid = document.getElementById('barriersGrid');
+            if (data.barriers && data.barriers.length > 0) {
+                barriersCard.style.display = 'block';
+                barriersGrid.innerHTML = data.barriers.map(b => {
+                    const type = (b.type || 'clinical').toLowerCase();
+                    return `<div class="barrier-card ${type}">
+                        <div class="barrier-type">${type}</div>
+                        ${b.description}
+                    </div>`;
+                }).join('');
+            }
+
+            // Interventions
+            const interventionsCard = document.getElementById('interventionsCard');
+            const interventionsList = document.getElementById('interventionsList');
+            if (data.interventions && data.interventions.length > 0) {
+                interventionsCard.style.display = 'block';
+                interventionsList.innerHTML = data.interventions.map(i => {
+                    const prio = (i.priority || 'standard').toLowerCase();
+                    return `<div class="intervention-card ${prio}">
+                        <span class="intervention-priority">${prio}</span>
+                        <div>
+                            <div class="intervention-action">${i.action}</div>
+                            <div class="intervention-rationale">${i.rationale || ''}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Symptom Chat
+            const symptomCard = document.getElementById('symptomCard');
+            const symptomChat = document.getElementById('symptomChat');
+            if (data.symptom_checks && data.symptom_checks.length > 0) {
+                symptomCard.style.display = 'block';
+                symptomChat.innerHTML = data.symptom_checks.map((s, i) =>
+                    `<div class="symptom-bubble">${i === 0 ? 'TracHeal asks: ' : ''}${s}</div>`
+                ).join('');
+            }
+
+            // Escalation Triggers
+            const escalationCard = document.getElementById('escalationCard');
+            const escalationList = document.getElementById('escalationList');
+            if (data.escalation_triggers && data.escalation_triggers.length > 0) {
+                escalationCard.style.display = 'block';
+                escalationList.innerHTML = data.escalation_triggers.map(t =>
+                    `<div class="escalation-item"><span class="escalation-icon">&#x26a0;&#xfe0f;</span>${t}</div>`
+                ).join('');
+            }
+
+            // RAG Sources
+            const ragCard = document.getElementById('ragCard');
+            const ragTableBody = document.getElementById('ragTableBody');
+            const auditChips = document.getElementById('auditChips');
+            if (data.rag_sources && data.rag_sources.length > 0) {
+                ragCard.style.display = 'block';
+                ragTableBody.innerHTML = data.rag_sources.map(s => {
+                    const pct = Math.round((s.score || 0) * 100);
+                    return `<tr>
+                        <td><strong>${s.source}</strong></td>
+                        <td>
+                            <div class="relevance-bar"><div class="relevance-fill" style="width:${pct}%"></div></div>
+                            <span style="font-size:11px;color:#94a3b8;">${pct}%</span>
+                        </td>
+                        <td style="font-size:12px;color:#64748b;max-width:300px;">${s.excerpt || ''}</td>
+                    </tr>`;
+                }).join('');
+            }
+            if (data.audit) {
+                ragCard.style.display = 'block';
+                auditChips.innerHTML = `
+                    <span class="audit-chip">&#x1f4c4; ${data.audit.documents_scanned || 0} docs scanned</span>
+                    <span class="audit-chip">&#x1f50d; ${data.audit.chunks_evaluated || 0} chunks evaluated</span>
+                    <span class="audit-chip">&#x2705; ${data.audit.chunks_used || 0} chunks used</span>
+                    <span class="audit-chip">&#x1f9ee; ${data.audit.retrieval_method || 'TF-IDF'}</span>
+                `;
+            }
+
+            aiResultArea.style.display = 'block';
+            timelineArea.style.display = 'block';
+            alertArea.style.display = 'block';
+        }
+
+        function getMockData(note) {
+            return {
+                summary: "67-year-old male with 10-year type 2 diabetes history, presenting with right foot wound showing early infection signs and suboptimal glycaemic control (fasting BG 8.9 mmol/L). Discharge plan includes 4 follow-up actions: endocrinology within 2 weeks, wound care in 3 days, cardiology referral for new irregular rhythm, and daily glucose monitoring. Current medications: Metformin 1000mg BD, Glimepiride 2mg OD, Amoxicillin/Clavulanate 625mg TDS for 7 days.",
+                questions: [
+                    "Has the wound redness or swelling expanded since discharge? Any pus or drainage?",
+                    "Have you checked your temperature? Any fever or chills?",
+                    "What are your fasting and 2-hour post-meal blood glucose readings from the past 3 days?",
+                    "Have you been taking all medications as prescribed? Any missed doses?",
+                    "Has your endocrinology follow-up appointment been scheduled?"
+                ],
+                risk_score: 78,
+                risk_level: "high",
+                risk_factors: [
+                    "Uncontrolled diabetes (HbA1c likely elevated)",
+                    "Active wound infection",
+                    "New cardiac arrhythmia",
+                    "Multiple specialist follow-ups required",
+                    "Complex medication regimen"
+                ],
+                risk_drivers: [
+                    "Risk: High Jargon Score \u2014 Recommend explaining 'postprandial hyperglycemia' and 'Amoxicillin/Clavulanate' in plain language",
+                    "Risk: Complexity \u2014 5+ follow-up tasks detected; high risk of patient feeling overwhelmed",
+                    "Risk: Cost/Logistics \u2014 Multiple specialist visits may create transport and scheduling barriers",
+                    "Risk: Psychological \u2014 New cardiac diagnosis may cause anxiety affecting medication adherence"
+                ],
+                barriers: [
+                    { type: "medication", description: "Complex 4-drug regimen with different dosing schedules (BD, OD, TDS) increases non-adherence risk" },
+                    { type: "literacy", description: "Discharge summary uses clinical terminology unlikely understood by patient without medical background" },
+                    { type: "transport", description: "3 different specialist clinics required within 2 weeks — transport coordination needed" },
+                    { type: "clinical", description: "Wound infection monitoring requires patient to assess symptoms they may not recognize" },
+                    { type: "psychological", description: "New cardiac arrhythmia diagnosis may cause health anxiety, potentially leading to avoidance behaviour" }
+                ],
+                interventions: [
+                    { priority: "urgent", action: "Schedule endocrinology appointment immediately", rationale: "14-day window has passed; diabetes management at risk without specialist review of glycaemic control" },
+                    { priority: "urgent", action: "Process cardiology referral for ECG", rationale: "New irregular rhythm detected during admission — undiagnosed arrhythmia carries stroke/cardiac event risk" },
+                    { priority: "standard", action: "Arrange medication counselling session", rationale: "4 medications with different schedules; visual medication chart recommended to support adherence" },
+                    { priority: "standard", action: "Send plain-language care summary via SMS", rationale: "Patient may not fully understand discharge terminology; SMS reinforcement improves follow-up rates by 23%" }
+                ],
+                symptom_checks: [
+                    "How does the wound on your right hand look today? Is it more red or swollen than yesterday?",
+                    "Have you had any fever, chills, or felt unwell today?",
+                    "What was your blood sugar reading this morning before eating?",
+                    "Did you take all your medications today? Which ones?",
+                    "Have you felt your heart racing or beating irregularly?"
+                ],
+                escalation_triggers: [
+                    "Wound shows spreading redness, streaking, or pus — seek immediate medical attention",
+                    "Temperature above 38.5\u00b0C — contact care coordinator or attend ER",
+                    "Blood glucose above 15 mmol/L or below 4 mmol/L — urgent medical review needed",
+                    "Heart palpitations lasting more than 10 minutes — call emergency services",
+                    "Missed more than 2 consecutive medication doses — care coordinator intervention needed"
+                ],
+                rag_sources: [
+                    { source: "Ahmed_Hospital_Discharge", score: 0.72, excerpt: "Patient discharged with type 2 diabetes, wound infection right foot, new atrial fibrillation..." },
+                    { source: "Ahmed_GP_Notes", score: 0.58, excerpt: "Last HbA1c 8.2% (3 months ago). Metformin increased from 500mg to 1000mg BD..." },
+                    { source: "Ahmed_Pharmacy_Record", score: 0.41, excerpt: "Dispensed: Metformin 1000mg x60, Glimepiride 2mg x30, Amoxicillin/Clavulanate 625mg x21..." }
+                ],
+                audit: {
+                    documents_scanned: 3,
+                    chunks_evaluated: 14,
+                    chunks_used: 3,
+                    retrieval_method: "TF-IDF Cosine Similarity"
+                }
+            };
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            const note = noteInput.value.trim();
+            if (!note && !selectedPdf) {
+                alert('Please paste discharge notes or upload a PDF');
+                return;
+            }
+
+            loading.style.display = 'block';
+            aiResultArea.style.display = 'none';
+            timelineArea.style.display = 'none';
+            alertArea.style.display = 'none';
+
+            // Reset dynamic cards
+            ['insightTagsCard','barriersCard','interventionsCard','symptomCard','escalationCard','ragCard'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+
+            generateBtn.disabled = true;
+
+            // Animate pipeline
+            animatePipeline(0);
+            await new Promise(r => setTimeout(r, 400));
+            animatePipeline(1);
+            await new Promise(r => setTimeout(r, 400));
+
+            try {
+                let response;
+                if (selectedPdf) {
+                    // FormData path for PDF
+                    const formData = new FormData();
+                    formData.append('file', selectedPdf);
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    // JSON path for text
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ note: note })
+                    });
+                }
+
+                animatePipeline(2);
+                await new Promise(r => setTimeout(r, 300));
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        animatePipeline(3);
+                        await new Promise(r => setTimeout(r, 300));
+
+                        // Update mode indicator with source
+                        const src = data.source || 'ai';
+                        if (src === 'mock') {
+                            modeIndicator.className = 'mode-indicator mode-mock';
+                            modeText.textContent = 'Demo Mode \u2014 mock fallback';
+                        } else {
+                            modeIndicator.className = 'mode-indicator mode-live';
+                            modeText.textContent = `Live AI (${src.charAt(0).toUpperCase() + src.slice(1)})`;
+                        }
+
+                        renderRichResult(data);
+                    } else {
+                        throw new Error(data.error || 'API returned error');
+                    }
+                } else {
+                    throw new Error('Backend request failed');
+                }
+            } catch (error) {
+                console.log('Using mock mode:', error.message);
+                animatePipeline(2);
+                await new Promise(r => setTimeout(r, 200));
+                animatePipeline(3);
+                await new Promise(r => setTimeout(r, 200));
+
+                const mockData = getMockData(note);
+                renderRichResult(mockData);
+
+                modeIndicator.className = 'mode-indicator mode-mock';
+                modeText.textContent = 'Demo Mode \u2014 mock fallback active';
+            } finally {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+            }
+        });
+
+        checkBackend();
+    </script>
+</body>
+</html>

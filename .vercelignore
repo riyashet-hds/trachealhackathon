@@ -1,0 +1,13 @@
+Oms_github/
+Yangs_pdfversions/
+Yangs_draft/
+Skylars_riskversion/
+*.pdf
+*.pptx
+*.md
+*.txt
+*.xml
+__pycache__/
+.env
+app.py
+app1.py

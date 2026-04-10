@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TracHeal — AI Patient Care Continuity Agent</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .hero {
+            text-align: center;
+            padding: 80px 24px 40px;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+        .hero .tagline {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 8px;
+            line-height: 1.5;
+        }
+        .hero .team {
+            font-size: 14px;
+            opacity: 0.65;
+            margin-top: 16px;
+        }
+        .hero .challenge-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+        }
+        .nav-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            text-decoration: none;
+            color: #1e293b;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.25s;
+        }
+        .nav-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .nav-card-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+        .nav-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .nav-card p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        .problem-strip {
+            max-width: 900px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
+        }
+        .problem-strip .card {
+            text-align: center;
+        }
+        .problem-strip h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .stat-cite {
+            font-size: 10px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .nav-cards { grid-template-columns: repeat(2, 1fr); }
+            .hero h1 { font-size: 34px; }
+        }
+        @media (max-width: 480px) {
+            .nav-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">TracHeal <span>Cache Hit Dubai</span></div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="demo.html">Demo</a>
+            <a href="pilot.html">Pilot Plan</a>
+            <a href="business.html">Business Model</a>
+            <a href="stakeholders.html">Stakeholders</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>TracHeal</h1>
+        <div class="tagline">AI-powered patient care continuity agent that catches patients before they fall through the cracks between discharge and follow-up.</div>
+        <div class="team">Built by Cache Hit Dubai — Riya, Om, Yang, Xu Liu</div>
+        <div class="challenge-badge">HSIL Hackathon 2026 &middot; Challenge #7: Fragmented Care Pathways</div>
+    </div>
+
+    <!-- Problem statement strip -->
+    <div class="problem-strip">
+        <div class="card">
+            <h2>The Problem: Post-Discharge Follow-Up Failure</h2>
+            <p>Patients discharged with follow-up plans that never get executed. Referrals sit in queues. Appointments are never booked. Thirty days later, they're back in the ER.</p>
+            <div class="stat-row">
+                <div class="stat-item">
+                    <div class="stat-num">[X]%</div>
+                    <div class="stat-label">Miss first follow-up</div>
+                    <div class="stat-cite">[CITE: discharge follow-up study]</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">$[X]B</div>
+                    <div class="stat-label">Annual cost of preventable readmissions</div>
+                    <div class="stat-cite">[CITE: CMS/DHA data]</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">[X]%</div>
+                    <div class="stat-label">Readmissions are preventable</div>
+                    <div class="stat-cite">[CITE: systematic review]</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation cards -->
+    <div class="nav-cards">
+        <a href="demo.html" class="nav-card">
+            <div class="nav-card-icon">&#x1f9e0;</div>
+            <h3>Live Demo</h3>
+            <p>Try TracHeal — paste discharge notes, get AI-generated care timeline and gap alerts</p>
+        </a>
+        <a href="pilot.html" class="nav-card">
+            <div class="nav-card-icon">&#x1f3e5;</div>
+            <h3>DHA Pilot Plan</h3>
+            <p>3-phase deployment roadmap for Dubai Health Authority hospital network</p>
+        </a>
+        <a href="business.html" class="nav-card">
+            <div class="nav-card-icon">&#x1f4c8;</div>
+            <h3>Business Model</h3>
+            <p>B2B SaaS model anchored to readmission cost savings</p>
+        </a>
+        <a href="stakeholders.html" class="nav-card">
+            <div class="nav-card-icon">&#x1f91d;</div>
+            <h3>Stakeholder Map</h3>
+            <p>All parties from DHA to patients and how TracHeal connects them</p>
+        </a>
+    </div>
+
+    <footer class="page-footer">
+        Cache Hit Dubai &middot; HSIL Hackathon 2026 &middot; Harvard Health Systems Innovation Lab
+    </footer>
+</body>
+</html>
