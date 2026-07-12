@@ -1,12 +1,20 @@
+# Local prototype folders (never deployed, never committed)
 Oms_github/
 Yangs_pdfversions/
 Yangs_draft/
 Skylars_riskversion/
+
+# Docs and reference material are not part of the deployment bundle
 *.pdf
 *.pptx
 *.md
-*.txt
 *.xml
+*.txt
+!requirements.txt
+
+# Dev-only
+tests/
+.github/
 __pycache__/
 .env
 app.py
